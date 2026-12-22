@@ -1,6 +1,6 @@
 extension IETF.RFC.`8018` {
 
-    @frozen public struct PBKDF2: Sendable {
+    @frozen public struct PBKDF2 {
 
         public let hmac: IETF.RFC.`2104`.HMAC
 
