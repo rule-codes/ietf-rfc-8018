@@ -103,3 +103,37 @@ extension `IETF.RFC.8018.PBKDF2 Tests`.Test.`Edge Case` {
         }
     }
 }
+
+extension `IETF.RFC.8018.PBKDF2 Tests`.Test.Unit {
+
+    static func check(_ test: Wycheproof.Test, with hash: IETF.RFC.`2104`.Hash) throws {
+        let pbkdf2 = IETF.RFC.`8018`.PBKDF2(.init(hash))
+        let derived = try pbkdf2.key(
+            from: hex(test.password),
+            salt: hex(test.salt),
+            iterations: Cardinal(test.iterations),
+            length: Cardinal(test.length)
+        )
+        #expect((derived == hex(test.output)) == (test.result == .valid))
+    }
+
+    @Test(arguments: Wycheproof.sha1)
+    func `Wycheproof PBKDF2-HMAC-SHA-1 vectors`(_ test: Wycheproof.Test) throws {
+        try Self.check(test, with: .sha1)
+    }
+
+    @Test(arguments: Wycheproof.sha256)
+    func `Wycheproof PBKDF2-HMAC-SHA-256 vectors`(_ test: Wycheproof.Test) throws {
+        try Self.check(test, with: .sha256)
+    }
+
+    @Test(arguments: Wycheproof.sha384)
+    func `Wycheproof PBKDF2-HMAC-SHA-384 vectors`(_ test: Wycheproof.Test) throws {
+        try Self.check(test, with: .sha384)
+    }
+
+    @Test(arguments: Wycheproof.sha512)
+    func `Wycheproof PBKDF2-HMAC-SHA-512 vectors`(_ test: Wycheproof.Test) throws {
+        try Self.check(test, with: .sha512)
+    }
+}
