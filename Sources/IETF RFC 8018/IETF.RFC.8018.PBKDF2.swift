@@ -1,3 +1,5 @@
+internal import CPU
+
 extension IETF.RFC.`8018` {
 
     @frozen public struct PBKDF2 {
@@ -24,6 +26,7 @@ extension IETF.RFC.`8018`.PBKDF2 {
         iterations: Cardinal,
         length: Cardinal
     ) throws(IETF.RFC.`8018`.Error) -> [UInt8] {
+        CPU.Secret.mark(password.span.bytes)
         let rounds = UInt(iterations)
         guard rounds > 0 else { throw .iterations }
         guard let wanted = Int(exactly: length), wanted <= maximumLength else { throw .length(length) }
@@ -39,11 +42,13 @@ extension IETF.RFC.`8018`.PBKDF2 {
                 input.append(UInt8(truncatingIfNeeded: index >> shift))
             }
             var block = hmac.code(for: input, key: password)
+            CPU.Secret.mark(block.span.bytes)
             guard block.count == hmac.hash.outputLength else { throw .hashOutputLength(block.count) }
             derived.reserveCapacity(wanted)
             var sum = block
             for _ in 1..<rounds {
                 block = hmac.code(for: block, key: password)
+                CPU.Secret.mark(block.span.bytes)
                 guard block.count == sum.count else { throw .hashOutputLength(block.count) }
                 for position in sum.indices {
                     sum[position] ^= block[position]
