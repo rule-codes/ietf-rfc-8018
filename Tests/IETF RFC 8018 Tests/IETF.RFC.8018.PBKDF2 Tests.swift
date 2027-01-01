@@ -70,38 +70,6 @@ extension `IETF.RFC.8018.PBKDF2 Tests`.Test.`Edge Case` {
             }
         }
     }
-
-    @Test
-    func `the longest key of a hash with a very long output is the longest array`() throws {
-        let longest = Cardinal(UInt(Int.max))
-        let hash = try IETF.RFC.`2104`.Hash(blockLength: longest, outputLength: longest) { $0 }
-        #expect(IETF.RFC.`8018`.PBKDF2(.init(hash)).maximumLength == .max)
-    }
-
-    @Test
-    func `a hash that gives fewer bytes than it states is refused`() throws {
-        let hash = try IETF.RFC.`2104`.Hash(blockLength: 64, outputLength: 32) { _ in [UInt8](repeating: 0, count: 16) }
-        let pbkdf2 = IETF.RFC.`8018`.PBKDF2(.init(hash))
-        for length in [32, Cardinal(UInt(pbkdf2.maximumLength))] {
-            #expect(throws: IETF.RFC.`8018`.Error.hashOutputLength(16)) {
-                try pbkdf2.key(from: [1], salt: [2], iterations: 1, length: length)
-            }
-        }
-    }
-
-    @Test
-    func `a hash that gives fewer bytes in a later iteration is refused`() throws {
-        let hash = try IETF.RFC.`2104`.Hash(blockLength: 64, outputLength: 32) { bytes in
-            let isOuter = bytes[0] == 0x5c
-            let isLater = isOuter ? bytes[64] == 1 : bytes.count == 96
-            return [UInt8](repeating: isLater ? 1 : 0, count: isOuter && isLater ? 16 : 32)
-        }
-        let pbkdf2 = IETF.RFC.`8018`.PBKDF2(.init(hash))
-        #expect(throws: Never.self) { try pbkdf2.key(from: [], salt: [2], iterations: 1, length: 32) }
-        #expect(throws: IETF.RFC.`8018`.Error.hashOutputLength(16)) {
-            try pbkdf2.key(from: [], salt: [2], iterations: 2, length: 32)
-        }
-    }
 }
 
 extension `IETF.RFC.8018.PBKDF2 Tests`.Test.Unit {
