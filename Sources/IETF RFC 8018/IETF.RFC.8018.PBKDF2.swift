@@ -62,3 +62,5 @@ extension IETF.RFC.`8018`.PBKDF2 {
         return derived
     }
 }
+
+extension IETF.RFC.`8018`.PBKDF2: Swift.Hashable {}
