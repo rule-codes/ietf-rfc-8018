@@ -8,6 +8,8 @@ Class: standard.
 
 Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
+Besides its own tests, this package is covered by the public test data of Wycheproof.
+
 ## Install
 
 - `.package(url: "https://github.com/rule-codes/ietf-rfc-8018", branch: "main")`
@@ -36,3 +38,7 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - `IETF.RFC.8018` (enum)
 - `IETF.RFC.8018.Error` (enum)
 - `IETF.RFC.8018.PBKDF2` (struct)
+
+## Later documents
+
+- Follows RFC 9879: Its section 4 says how PKCS #12 files use PBMAC1 with PBKDF2. The package derives keys with PBKDF2 and reads or writes neither PKCS #12 nor its parameters.
